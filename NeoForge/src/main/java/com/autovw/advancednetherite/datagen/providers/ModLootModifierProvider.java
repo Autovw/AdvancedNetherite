@@ -27,7 +27,7 @@ public class ModLootModifierProvider extends GlobalLootModifierProvider
 {
     public ModLootModifierProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String modId)
     {
-        super(output, registries, modId);
+        super(output, registries);
     }
 
     @Override

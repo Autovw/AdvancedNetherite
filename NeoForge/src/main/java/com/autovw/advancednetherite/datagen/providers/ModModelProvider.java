@@ -30,7 +30,8 @@ public class ModModelProvider extends ModelProvider
 {
     public ModModelProvider(PackOutput packOutput, String modId)
     {
-        super(packOutput, modId);
+        super(packOutput);
+        packOutput.withModId(modId);
     }
 
     @Override

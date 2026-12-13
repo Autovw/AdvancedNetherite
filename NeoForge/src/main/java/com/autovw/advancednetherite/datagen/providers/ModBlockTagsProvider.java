@@ -16,7 +16,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider
 {
     public ModBlockTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider, String modId)
     {
-        super(packOutput, lookupProvider, modId);
+        super(packOutput, lookupProvider);
+        packOutput.withModId(modId);
     }
 
     @Override

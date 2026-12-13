@@ -19,7 +19,7 @@ public class ModItemTagsProvider extends ItemTagsProvider
 {
     public ModItemTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider, String modId)
     {
-        super(packOutput, lookupProvider, modId);
+        super(packOutput, lookupProvider);
     }
 
     @Override

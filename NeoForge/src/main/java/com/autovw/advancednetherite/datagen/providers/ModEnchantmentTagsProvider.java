@@ -15,7 +15,7 @@ public class ModEnchantmentTagsProvider extends EnchantmentTagsProvider
 {
     public ModEnchantmentTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String modId)
     {
-        super(output, registries, modId);
+        super(output, registries);
     }
 
     @Override
