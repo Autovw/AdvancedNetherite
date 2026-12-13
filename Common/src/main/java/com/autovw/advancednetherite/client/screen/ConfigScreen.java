@@ -62,10 +62,10 @@ public class ConfigScreen extends Screen
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float ticks)
+    public void extractRenderState(GuiGraphicsExtractor graphics)
     {
-        this.extractBackground(graphics, mouseX, mouseY, ticks);
-        super.extractRenderState(graphics, mouseX, mouseY, ticks);
+        this.extractBackground(graphics);
+        super.extractRenderState(graphics);
         graphics.text(this.font, this.title, this.width / 2, 7, 0xFFFFFF);
         drawCenteredSplitString(graphics, this.font, this.font.split(getDescriptionTop(), this.width), this.width / 2, 55, 0xFFFFFF);
         drawCenteredSplitString(graphics, this.font, this.font.split(getDescriptionBottom(), this.width), this.width / 2, 90, 0xFFFFFF);

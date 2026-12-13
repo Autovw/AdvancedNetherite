@@ -4,7 +4,6 @@ import com.autovw.advancednetherite.AdvancedNetherite;
 import com.autovw.advancednetherite.api.annotation.Internal;
 import com.autovw.advancednetherite.datagen.providers.*;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
@@ -12,6 +11,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -48,15 +48,26 @@ public class ModDataGenerator
         //event.addProvider(new ModAdvancementProvider(List.of(ModAdvancementProvider.ModNetherAdvancements::new)));
         event.addProvider(new ModLootModifierProvider(packOutput, lookupProvider, AdvancedNetherite.MOD_ID));
 
+        /*
         event.createReloadableRegistryObjects(
                 new RegistrySetBuilder()
                         .add(Registries.LOOT_TABLE, ModLootTableProvider.create())
                         .add(ModRecipeProvider.create())
                         .add(Registries.ADVANCEMENT, ModAdvancementProvider.create())
         );
+         */
 
         // client
         event.addProvider(new ModEquipmentAssetProvider(packOutput));
         event.addProvider(new ModModelProvider(packOutput, AdvancedNetherite.MOD_ID));
+    }
+
+    @SubscribeEvent
+    public static void onGatherDataRegistryEntries(final GatherDataRegistryEntriesEvent event)
+    {
+        event.gatherFor(AdvancedNetherite.MOD_ID)
+                .add(Registries.LOOT_TABLE,  ModLootTableProvider.create())
+                .add(ModRecipeProvider.create())
+                .add(Registries.ADVANCEMENT, ModAdvancementProvider.create());
     }
 }
