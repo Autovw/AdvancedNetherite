@@ -1,12 +1,15 @@
 package com.autovw.advancednetherite.common;
 
+import com.autovw.advancednetherite.AdvancedNetheriteFabric;
 import com.autovw.advancednetherite.config.ConfigHelper;
 import com.autovw.advancednetherite.core.util.ModTags;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.advancements.predicates.*;
 import net.minecraft.advancements.predicates.entity.EntityEquipmentPredicate;
 import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.predicates.DataComponentPredicates;
 import net.minecraft.core.component.predicates.EnchantmentsPredicate;
 import net.minecraft.core.registries.Registries;
@@ -59,133 +62,188 @@ public final class ModLootTableModifiers
     {
         LootTableEvents.MODIFY.register(((key, tableBuilder, source, provider) ->
         {
+            if (!source.isBuiltin())
+            {
+                return;
+            }
+
             Identifier id = key.identifier();
-            HolderLookup.RegistryLookup<Item> itemRegistries = provider.lookupOrThrow(Registries.ITEM);
-            HolderLookup.RegistryLookup<Block> blockRegistries = provider.lookupOrThrow(Registries.BLOCK);
+            Optional<? extends HolderLookup.RegistryLookup<Item>> itemLookup = provider.lookup(Registries.ITEM);
+            if (itemLookup.isEmpty())
+            {
+                return;
+            }
+
+            HolderLookup.RegistryLookup<Item> itemRegistries = itemLookup.get();
+            Optional<? extends HolderLookup.RegistryLookup<Block>> blockLookup = provider.lookup(Registries.BLOCK);
             // ADDITIONAL CROP DROPS START //
-            if (source.isBuiltin() && id.equals(WHEAT))
+            if (blockLookup.isPresent())
             {
-                LootPool.Builder pool = cropDropPool(itemRegistries, blockRegistries, Blocks.WHEAT, BlockStateProperties.AGE_7, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalWheatDropChance(), Items.WHEAT, 0, 2);
-                tableBuilder.withPool(pool);
-            }
+                HolderLookup.RegistryLookup<Block> blockRegistries = blockLookup.get();
+                if (id.equals(WHEAT))
+                {
+                    cropDropPool(id, itemRegistries, blockRegistries, Blocks.WHEAT, BlockStateProperties.AGE_7, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalWheatDropChance(), Items.WHEAT, 0, 2)
+                            .ifPresent(tableBuilder::withPool);
+                }
 
-            if (source.isBuiltin() && id.equals(CARROTS))
-            {
-                LootPool.Builder pool = cropDropPool(itemRegistries, blockRegistries, Blocks.CARROTS, BlockStateProperties.AGE_7, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalCarrotsDropChance(), Items.CARROT, 0, 2);
-                tableBuilder.withPool(pool);
-            }
+                if (id.equals(CARROTS))
+                {
+                    cropDropPool(id, itemRegistries, blockRegistries, Blocks.CARROTS, BlockStateProperties.AGE_7, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalCarrotsDropChance(), Items.CARROT, 0, 2)
+                            .ifPresent(tableBuilder::withPool);
+                }
 
-            if (source.isBuiltin() && id.equals(POTATOES))
-            {
-                LootPool.Builder pool = cropDropPool(itemRegistries, blockRegistries, Blocks.POTATOES, BlockStateProperties.AGE_7, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalPotatoesDropChance(), Items.POTATO, 0, 1);
-                tableBuilder.withPool(pool);
-            }
+                if (id.equals(POTATOES))
+                {
+                    cropDropPool(id, itemRegistries, blockRegistries, Blocks.POTATOES, BlockStateProperties.AGE_7, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalPotatoesDropChance(), Items.POTATO, 0, 1)
+                            .ifPresent(tableBuilder::withPool);
+                }
 
-            if (source.isBuiltin() && id.equals(BEETROOTS))
-            {
-                LootPool.Builder pool = cropDropPool(itemRegistries, blockRegistries, Blocks.BEETROOTS, BlockStateProperties.AGE_3, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalBeetrootsDropChance(), Items.BEETROOT, 1, 2);
-                tableBuilder.withPool(pool);
+                if (id.equals(BEETROOTS))
+                {
+                    cropDropPool(id, itemRegistries, blockRegistries, Blocks.BEETROOTS, BlockStateProperties.AGE_3, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalBeetrootsDropChance(), Items.BEETROOT, 1, 2)
+                            .ifPresent(tableBuilder::withPool);
+                }
             }
             // ADDITIONAL CROP DROPS END //
 
             // ADDITIONAL MOB DROPS START //
-            if (source.isBuiltin() && id.equals(PHANTOM))
+            if (id.equals(PHANTOM))
             {
-                LootPool.Builder pool = mobDropPool(itemRegistries, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalPhantomDropChance(), Items.PHANTOM_MEMBRANE, 0, 2, ModTags.DROPS_ADDITIONAL_PHANTOM_LOOT);
-                tableBuilder.withPool(pool);
+                mobDropPool(id, itemRegistries, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalPhantomDropChance(), Items.PHANTOM_MEMBRANE, 0, 2, ModTags.DROPS_ADDITIONAL_PHANTOM_LOOT)
+                        .ifPresent(tableBuilder::withPool);
             }
 
-            if (source.isBuiltin() && id.equals(ZOMBIFIED_PIGLIN))
+            if (id.equals(ZOMBIFIED_PIGLIN))
             {
-                LootPool.Builder pool = mobDropPool(itemRegistries, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalZombifiedPiglinDropChance(), Items.GOLD_NUGGET, 0, 3, ModTags.DROPS_ADDITIONAL_ZOMBIFIED_PIGLIN_LOOT);
-                tableBuilder.withPool(pool);
+                mobDropPool(id, itemRegistries, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalZombifiedPiglinDropChance(), Items.GOLD_NUGGET, 0, 3, ModTags.DROPS_ADDITIONAL_ZOMBIFIED_PIGLIN_LOOT)
+                        .ifPresent(tableBuilder::withPool);
             }
 
-            if (source.isBuiltin() && id.equals(PIGLIN))
+            if (id.equals(PIGLIN))
             {
-                LootPool.Builder pool = mobDropPool(itemRegistries, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalPiglinDropChance(), Items.GOLD_INGOT, 1, 1, ModTags.DROPS_ADDITIONAL_PIGLIN_LOOT);
-                tableBuilder.withPool(pool);
+                mobDropPool(id, itemRegistries, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalPiglinDropChance(), Items.GOLD_INGOT, 1, 1, ModTags.DROPS_ADDITIONAL_PIGLIN_LOOT)
+                        .ifPresent(tableBuilder::withPool);
             }
 
-            if (source.isBuiltin() && id.equals(ENDERMAN))
+            if (id.equals(ENDERMAN))
             {
-                LootPool.Builder pool = mobDropPool(itemRegistries, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalEndermanDropChance(), Items.ENDER_PEARL, 0, 1, ModTags.DROPS_ADDITIONAL_ENDERMAN_LOOT);
-                tableBuilder.withPool(pool);
+                mobDropPool(id, itemRegistries, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalEndermanDropChance(), Items.ENDER_PEARL, 0, 1, ModTags.DROPS_ADDITIONAL_ENDERMAN_LOOT)
+                        .ifPresent(tableBuilder::withPool);
             }
             // ADDITIONAL MOB DROPS END //
 
             // ADDITIONAL ORE DROPS START //
-            if (source.isBuiltin() && (id.equals(IRON_ORE) || id.equals(DEEPSLATE_IRON_ORE)))
+            if (id.equals(IRON_ORE) || id.equals(DEEPSLATE_IRON_ORE))
             {
-                LootPool.Builder pool = oreDropPool(provider, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalRawIronDropChance(), Items.RAW_IRON, 1, 2, ModTags.DROPS_ADDITIONAL_IRON);
-                tableBuilder.withPool(pool);
+                oreDropPool(id, provider, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalRawIronDropChance(), Items.RAW_IRON, 1, 2, ModTags.DROPS_ADDITIONAL_IRON)
+                        .ifPresent(tableBuilder::withPool);
             }
 
-            if (source.isBuiltin() && (id.equals(GOLD_ORE) || id.equals(DEEPSLATE_GOLD_ORE)))
+            if (id.equals(GOLD_ORE) || id.equals(DEEPSLATE_GOLD_ORE))
             {
-                LootPool.Builder pool = oreDropPool(provider, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalRawGoldDropChance(), Items.RAW_GOLD, 1, 1, ModTags.DROPS_ADDITIONAL_GOLD);
-                tableBuilder.withPool(pool);
+                oreDropPool(id, provider, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalRawGoldDropChance(), Items.RAW_GOLD, 1, 1, ModTags.DROPS_ADDITIONAL_GOLD)
+                        .ifPresent(tableBuilder::withPool);
             }
 
-            if (source.isBuiltin() && (id.equals(EMERALD_ORE) || id.equals(DEEPSLATE_EMERALD_ORE)))
+            if (id.equals(EMERALD_ORE) || id.equals(DEEPSLATE_EMERALD_ORE))
             {
-                LootPool.Builder pool = oreDropPool(provider, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalEmeraldDropChance(), Items.EMERALD, 1, 1, ModTags.DROPS_ADDITIONAL_EMERALD);
-                tableBuilder.withPool(pool);
+                oreDropPool(id, provider, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalEmeraldDropChance(), Items.EMERALD, 1, 1, ModTags.DROPS_ADDITIONAL_EMERALD)
+                        .ifPresent(tableBuilder::withPool);
             }
 
-            if (source.isBuiltin() && (id.equals(DIAMOND_ORE) || id.equals(DEEPSLATE_DIAMOND_ORE)))
+            if (id.equals(DIAMOND_ORE) || id.equals(DEEPSLATE_DIAMOND_ORE))
             {
-                LootPool.Builder pool = oreDropPool(provider, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalDiamondDropChance(), Items.DIAMOND, 1, 1, ModTags.DROPS_ADDITIONAL_DIAMOND);
-                tableBuilder.withPool(pool);
+                oreDropPool(id, provider, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalDiamondDropChance(), Items.DIAMOND, 1, 1, ModTags.DROPS_ADDITIONAL_DIAMOND)
+                        .ifPresent(tableBuilder::withPool);
             }
 
-            if (source.isBuiltin() && id.equals(NETHER_GOLD_ORE))
+            if (id.equals(NETHER_GOLD_ORE))
             {
-                LootPool.Builder pool = oreDropPool(provider, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalGoldNuggetDropChance(), Items.GOLD_NUGGET, 1, 3, ModTags.DROPS_ADDITIONAL_GOLD);
-                tableBuilder.withPool(pool);
+                oreDropPool(id, provider, (float) ConfigHelper.get().getServer().getAdditionalDropProperties().getAdditionalGoldNuggetDropChance(), Items.GOLD_NUGGET, 1, 3, ModTags.DROPS_ADDITIONAL_GOLD)
+                        .ifPresent(tableBuilder::withPool);
             }
             // ADDITIONAL ORE DROPS END //
         }));
     }
 
-    private static LootPool.Builder cropDropPool(HolderLookup.RegistryLookup<Item> itemRegistries, HolderLookup.RegistryLookup<Block> blockRegistries, Block cropBlock, Property<?> ageProperty, float dropChance, ItemLike dropItem, int minDrop, int maxDrop)
+    private static Optional<HolderSet.Named<Item>> lookupItemTag(HolderLookup.RegistryLookup<Item> registryLookup, Identifier lootTableId, TagKey<Item> toolTag)
     {
-        String maxAge = String.valueOf(((CropBlock) cropBlock).getMaxAge());
-        return LootPool.lootPool()
-            .when(MatchBlock.blockMatches(BlockPredicate.Builder.block().of(blockRegistries, cropBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(ageProperty, maxAge))))
-            .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(itemRegistries, ModTags.DROPS_ADDITIONAL_CROPS)))
-            .when(LootItemRandomChanceCondition.randomChance(dropChance))
-            .add(LootItem.lootTableItem(dropItem))
-            .apply(SetItemCountFunction.setCount(ContextIntProviders.between(minDrop, maxDrop)).build());
+        Optional<HolderSet.Named<Item>> tagHolders = registryLookup.get(toolTag);
+        if (tagHolders.isEmpty())
+        {
+            AdvancedNetheriteFabric.LOGGER.warn("Skipping additional drops for loot table '{}' because item tag '{}' is missing", lootTableId, toolTag.location());
+        }
+        return tagHolders;
     }
 
-    private static LootPool.Builder mobDropPool(HolderLookup.RegistryLookup<Item> registryLookup, float dropChance, Item dropItem, int minDrop, int maxDrop, TagKey<Item> toolTag)
+    private static Optional<LootPool.Builder> cropDropPool(Identifier lootTableId, HolderLookup.RegistryLookup<Item> itemRegistries, HolderLookup.RegistryLookup<Block> blockRegistries, Block cropBlock, Property<?> ageProperty, float dropChance, ItemLike dropItem, int minDrop, int maxDrop)
     {
-        ItemPredicate mainHandItemPredicate = ItemPredicate.Builder.item().of(registryLookup, toolTag).build();
+        Optional<HolderSet.Named<Item>> tagHolders = lookupItemTag(itemRegistries, lootTableId, ModTags.DROPS_ADDITIONAL_CROPS);
+        if (tagHolders.isEmpty())
+        {
+            return Optional.empty();
+        }
+
+        String maxAge = String.valueOf(((CropBlock) cropBlock).getMaxAge());
+        return Optional.of(LootPool.lootPool()
+            .when(MatchBlock.blockMatches(BlockPredicate.Builder.block().of(blockRegistries, cropBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(ageProperty, maxAge))))
+            .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(tagHolders.get())))
+            .when(LootItemRandomChanceCondition.randomChance(dropChance))
+            .add(LootItem.lootTableItem(dropItem))
+            .apply(SetItemCountFunction.setCount(ContextIntProviders.between(minDrop, maxDrop)).build()));
+    }
+
+    private static Optional<LootPool.Builder> mobDropPool(Identifier lootTableId, HolderLookup.RegistryLookup<Item> registryLookup, float dropChance, Item dropItem, int minDrop, int maxDrop, TagKey<Item> toolTag)
+    {
+        Optional<HolderSet.Named<Item>> tagHolders = lookupItemTag(registryLookup, lootTableId, toolTag);
+        if (tagHolders.isEmpty())
+        {
+            return Optional.empty();
+        }
+
+        ItemPredicate mainHandItemPredicate = ItemPredicate.Builder.item().of(tagHolders.get()).build();
         EntityEquipmentPredicate equipmentPredicate = new EntityEquipmentPredicate(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(mainHandItemPredicate), Optional.empty());
-        return LootPool.lootPool()
+        return Optional.of(LootPool.lootPool()
                 .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.ATTACKER, EntityPredicate.Builder.entity().equipment(equipmentPredicate)))
                 .when(LootItemRandomChanceCondition.randomChance(dropChance))
                 .add(LootItem.lootTableItem(dropItem))
-                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(minDrop, maxDrop)).build());
+                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(minDrop, maxDrop)).build()));
     }
 
-    private static LootPool.Builder oreDropPool(HolderLookup.Provider registryProvider, float dropChance, Item dropItem, int minDrop, int maxDrop, TagKey<Item> toolTag)
+    private static Optional<LootPool.Builder> oreDropPool(Identifier lootTableId, HolderLookup.Provider registryProvider, float dropChance, Item dropItem, int minDrop, int maxDrop, TagKey<Item> toolTag)
     {
-        HolderLookup.RegistryLookup<Item> registryLookup = registryProvider.lookupOrThrow(Registries.ITEM);
-        HolderLookup.RegistryLookup<Enchantment> enchantmentLookup = registryProvider.lookupOrThrow(Registries.ENCHANTMENT);
-        return LootPool.lootPool()
-                .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(registryLookup, toolTag)))
+        Optional<? extends HolderLookup.RegistryLookup<Item>> itemLookup = registryProvider.lookup(Registries.ITEM);
+        Optional<? extends HolderLookup.RegistryLookup<Enchantment>> enchantmentLookup = registryProvider.lookup(Registries.ENCHANTMENT);
+        if (itemLookup.isEmpty() || enchantmentLookup.isEmpty())
+        {
+            return Optional.empty();
+        }
+
+        Optional<HolderSet.Named<Item>> tagHolders = lookupItemTag(itemLookup.get(), lootTableId, toolTag);
+        if (tagHolders.isEmpty())
+        {
+            return Optional.empty();
+        }
+
+        Optional<Holder.Reference<Enchantment>> silkTouch = enchantmentLookup.get().get(Enchantments.SILK_TOUCH);
+        if (silkTouch.isEmpty())
+        {
+            AdvancedNetheriteFabric.LOGGER.warn("Skipping additional drops for loot table '{}' because enchantment '{}' is missing", lootTableId, Enchantments.SILK_TOUCH.identifier());
+            return Optional.empty();
+        }
+
+        return Optional.of(LootPool.lootPool()
+                .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(tagHolders.get())))
                 .when(InvertedLootItemCondition.invert(
                         MatchTool.toolMatches(
                                 ItemPredicate.Builder.item()
                                         .withComponents(DataComponentMatchers.Builder.components()
                                                 .partial(DataComponentPredicates.ENCHANTMENTS, EnchantmentsPredicate.enchantments(
-                                                        List.of(new EnchantmentPredicate(enchantmentLookup.getOrThrow(Enchantments.SILK_TOUCH), MinMaxBounds.Ints.atLeast(1)))
+                                                        List.of(new EnchantmentPredicate(silkTouch.get(), MinMaxBounds.Ints.atLeast(1)))
                                                 )).build())
                 )))
                 .when(LootItemRandomChanceCondition.randomChance(dropChance))
                 .add(LootItem.lootTableItem(dropItem))
-                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(minDrop, maxDrop)).build());
+                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(minDrop, maxDrop)).build()));
     }
 }
